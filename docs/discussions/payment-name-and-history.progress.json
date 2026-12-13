@@ -1,0 +1,32 @@
+{
+  "feature": "payment-name-and-history",
+  "title": "支払いの名前の必須化と精算の履歴",
+  "level": "L2",
+  "page": "https://claude.ai/artifact/6iyvqxk4AyPUDLpsNh5TZz",
+  "round": 1,
+  "stages": {
+    "requirements": {
+      "state": "skipped",
+      "reason": "APIとDBを変えず画面だけを直すと決まりL2になったため、要件定義書は作らない"
+    },
+    "design": {
+      "state": "approval"
+    },
+    "plan": {
+      "state": "pending"
+    },
+    "implement": {
+      "state": "pending"
+    },
+    "review": {
+      "state": "pending"
+    },
+    "merge": {
+      "state": "pending"
+    },
+    "reflect": {
+      "state": "pending"
+    }
+  },
+  "updated_at": "2026-12-13T08:28:01.825Z"
+}

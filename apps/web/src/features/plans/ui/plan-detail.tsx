@@ -12,6 +12,7 @@ import {
   formatRemaining,
 } from "@/shared/lib/local-date";
 import { useNow } from "@/shared/lib/use-now";
+import { LinkedText } from "@/shared/ui/linked-text";
 import { minutesUntilPlan } from "../model/next-plan";
 import { PLAN_KIND_LABEL, PlanKindIcon } from "./plan-kind-icon";
 
@@ -166,7 +167,9 @@ export function PlanDetailBody({
         {plan.memo !== null && (
           <div className="plan-record-row">
             <NotePencil size={20} aria-hidden="true" />
-            <span className="plan-record-memo">{plan.memo}</span>
+            <span className="plan-record-memo">
+              <LinkedText text={plan.memo} />
+            </span>
           </div>
         )}
       </section>

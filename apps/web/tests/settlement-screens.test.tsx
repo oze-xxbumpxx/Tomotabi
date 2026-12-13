@@ -722,6 +722,91 @@ describe("精算の画面（14・14f・14g・14i）", () => {
     expect(screen.getByText("取り消し済み")).toBeInTheDocument();
   });
 
+  it("精算の履歴を日ごとに区切り、まとめた支払いの内容と金額を出す", async () => {
+    // 時刻はUTC-11〜+11のどの時間帯でも同じ日になるように12:00Z前後にする。
+    stubApi({
+      settlements: () =>
+        json({
+          items: [
+            settlementBody({
+              id: "aaaaaaaa-1111-4222-8333-444444444444",
+              sequence: "3",
+              createdAt: "2026-10-12T12:30:00.000Z",
+              completionKind: "no_transfer_required",
+              transfer: zeroTransfer,
+              items: [
+                itemOf(
+                  payment({ id: thirdPaymentId, label: null, amountYen: "800" }),
+                  "0",
+                ),
+              ],
+            }),
+            settlementBody({
+              id: "bbbbbbbb-1111-4222-8333-444444444444",
+              sequence: "2",
+              createdAt: "2026-10-12T12:10:00.000Z",
+              items: [
+                itemOf(payment(), "1000"),
+                itemOf(
+                  payment({ id: secondPaymentId, label: "美ら海水族館", amountYen: "570" }),
+                  "-285",
+                  "REVERSAL",
+                ),
+              ],
+            }),
+            settlementBody({ createdAt: "2026-10-11T12:00:00.000Z" }),
+          ],
+          nextCursor: null,
+        }),
+    });
+    renderSettlement();
+
+    const section = (await screen.findByText("精算の履歴")).closest(
+      "section",
+    ) as HTMLElement;
+    await waitFor(() =>
+      expect(
+        section.querySelectorAll("li.settle-row-static"),
+      ).toHaveLength(3),
+    );
+
+    // 日付の見出しは2つで、新しい日が上。同じ日の2件は1つの見出しの下。
+    const days = Array.from(
+      section.querySelectorAll<HTMLElement>(".settle-history-day"),
+    );
+    expect(days.map((day) => day.querySelector("h3")?.textContent)).toEqual([
+      "10/12(月)",
+      "10/11(日)",
+    ]);
+    expect(days[0].querySelectorAll("li.settle-row-static")).toHaveLength(2);
+
+    const rows = Array.from(
+      section.querySelectorAll<HTMLElement>("li.settle-row-static"),
+    );
+    // 0円は「受け渡し不要として記録」、名前の無い支払いは「支払い」。
+    expect(within(rows[0]).getByText("受け渡し不要として記録")).toBeInTheDocument();
+    expect(within(rows[0]).getByText("支払い")).toBeInTheDocument();
+    expect(within(rows[0]).getByText("800 円")).toBeInTheDocument();
+    // 時刻は端末の時刻で`9:20`の形。
+    const localTime = (iso: string) => {
+      const date = new Date(iso);
+      return `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
+    };
+    expect(
+      within(rows[0]).getByText(localTime("2026-10-12T12:30:00.000Z")),
+    ).toBeInTheDocument();
+    // 向きと金額、まとめた支払いの内容と金額。戻しは負の金額で印を添える。
+    expect(
+      within(rows[1]).getByText("ひなた から あおい へ 1,285 円"),
+    ).toBeInTheDocument();
+    expect(within(rows[1]).getByText("錦市場で昼食")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("2,000 円")).toBeInTheDocument();
+    expect(
+      within(rows[1]).getByText("美ら海水族館 · 取り消しの戻し"),
+    ).toBeInTheDocument();
+    expect(within(rows[1]).getByText("-570 円")).toBeInTheDocument();
+  });
+
   it("通知から開いた精算が読み込み済みの頁に無ければ、見つかるまで続きを取る", async () => {
     Element.prototype.scrollIntoView = vi.fn();
     const oldSettlementId = "99999999-8888-4777-8666-555555555555";
@@ -759,7 +844,10 @@ describe("精算の画面（14・14f・14g・14i）", () => {
       const section = screen
         .getByText("精算の履歴")
         .closest("section") as HTMLElement;
-      const rows = within(section).getAllByRole("listitem");
+      // 精算の行だけを数える（行の中のまとめた支払いの一覧は数えない）。
+      const rows = Array.from(
+        section.querySelectorAll<HTMLElement>("li.settle-row-static"),
+      );
       expect(rows).toHaveLength(2);
       expect(rows[1].getAttribute("aria-current")).toBe("true");
       expect(rows[0].getAttribute("aria-current")).toBeNull();

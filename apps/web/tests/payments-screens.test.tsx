@@ -367,7 +367,7 @@ describe("送る割合の組み立て（FW-01）", () => {
     expect(body).not.toHaveProperty("label");
     expect(body).not.toHaveProperty("planId");
 
-    // 割合を指定 + 予定の関連付け + 用途。
+    // 割合を指定 + 予定の関連付け + 内容。
     const withPlan = paymentCreateOf(
       {
         ...base,
@@ -438,7 +438,14 @@ describe("二人の負担と金額の検証（FW-02・FW-03）", () => {
     ).toBe("0 から 100 の整数で入力してください");
     expect(
       validatePaymentForm({ ...base, label: "あ".repeat(101) }).label,
-    ).toBe("用途は 100 文字以内で入力してください");
+    ).toBe("内容は 100 文字以内で入力してください");
+    expect(validatePaymentForm({ ...base, label: "" }).label).toBe(
+      "内容を入力してください",
+    );
+    expect(validatePaymentForm({ ...base, label: " 　" }).label).toBe(
+      "内容を入力してください",
+    );
+    expect(validatePaymentForm({ ...base, label: "夕食" }).label).toBeUndefined();
   });
 });
 
@@ -566,6 +573,47 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
     expect(writeCalls(fetchMock)).toHaveLength(0);
   });
 
+  it("内容の欄が一番上に必須で出て、例を見せ、焦点が入る", async () => {
+    stubApi({});
+    renderForm();
+    await waitForForm();
+
+    const nameInput = screen.getByLabelText("内容");
+    expect(nameInput).toHaveAttribute("placeholder", "例: 夕食、レンタカー");
+    const labels = Array.from(
+      document.querySelectorAll(".trip-form .field-label"),
+    ).map((label) => label.textContent);
+    expect(labels[0]).toBe("内容");
+    expect(labels[1]).toBe("金額");
+    // 開いたときの焦点も一番上の内容の欄。
+    await waitFor(() => expect(nameInput).toHaveFocus());
+  });
+
+  it("内容が空・空白だけなら送らず、焦点を内容の欄に移す", async () => {
+    const fetchMock = stubApi({});
+    renderForm();
+    const amountInput = await waitForForm();
+    const user = userEvent.setup();
+
+    // 内容も金額も空: 両方のエラーを出し、焦点は上の内容の欄。
+    await user.click(screen.getByRole("button", { name: "保存" }));
+    expect(
+      await screen.findByText("内容を入力してください"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("金額を入力してください")).toBeInTheDocument();
+    expect(screen.getByLabelText("内容")).toHaveFocus();
+
+    // 金額だけ入れ、内容は空白だけ。
+    await user.type(amountInput, "1200");
+    await user.type(screen.getByLabelText("内容"), "   ");
+    await user.click(screen.getByRole("button", { name: "保存" }));
+    expect(
+      await screen.findByText("内容を入力してください"),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("内容")).toHaveFocus();
+    expect(writeCalls(fetchMock)).toHaveLength(0);
+  });
+
   it("保存は POST /payments に割合を送り、残額・確認の一覧・確認の詳細を取り直す（FW-12）", async () => {
     const client = createQueryClient();
     // 開いている確認の詳細・確認の一覧がキャッシュにある状態で保存する。
@@ -581,7 +629,7 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
     const user = userEvent.setup();
 
     await user.type(amountInput, "7001");
-    await user.type(screen.getByLabelText(/用途/), "昼食");
+    await user.type(screen.getByLabelText(/内容/), "昼食");
     await user.click(screen.getByRole("button", { name: "保存" }));
 
     await waitFor(() =>
@@ -631,6 +679,7 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
     const amountInput = await waitForForm();
     const user = userEvent.setup();
 
+    await user.type(screen.getByLabelText("内容"), "昼食");
     await user.type(amountInput, "1000");
     await user.click(screen.getByRole("radio", { name: "割合を指定" }));
     const percentInput = await screen.findByLabelText("自分の負担の割合");
@@ -649,6 +698,7 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
         { userId: otherUserId, percent: 70 },
         { userId, percent: 30 },
       ],
+      label: "昼食",
     });
   });
 
@@ -672,6 +722,7 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
       ),
     ).toBe(true);
 
+    await user.type(screen.getByLabelText("内容"), "昼食");
     await user.type(amountInput, "500");
     await user.click(screen.getByRole("button", { name: "保存" }));
     await waitFor(() => expect(writeCalls(fetchMock)).toHaveLength(1));
@@ -746,6 +797,7 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
     // URLのplanIdを確かめて選んだ状態になるまで待つ。
     await screen.findByText(/錦市場で昼食/);
 
+    await user.type(screen.getByLabelText("内容"), "昼食");
     await user.type(amountInput, "500");
     await user.click(screen.getByRole("button", { name: "保存" }));
 
@@ -781,6 +833,7 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
       const amountInput = await waitForForm();
       const user = userEvent.setup();
 
+      await user.type(screen.getByLabelText("内容"), "昼食");
       await user.type(amountInput, "7001");
       await user.click(screen.getByRole("button", { name: "保存" }));
 
@@ -830,6 +883,7 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
     const amountInput = await waitForForm();
     const user = userEvent.setup();
 
+    await user.type(screen.getByLabelText("内容"), "昼食");
     await user.type(amountInput, "7001");
     await user.click(screen.getByRole("button", { name: "保存" }));
 
@@ -854,7 +908,8 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
   });
 
   it("予定の詳細から開いた保留を確認したあとも、その予定の詳細へ移る", async () => {
-    await seedPending({
+    // 内容（label）の無い保留も、内容の検証で止めずに同じ本文で送り直す。
+    const record = await seedPending({
       amountYen: "500",
       payerUserId: userId,
       allocations: [
@@ -871,6 +926,11 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
       screen.getByRole("button", { name: "同じ内容で確認する" }),
     );
     await waitFor(() => expect(writeCalls(fetchMock)).toHaveLength(1));
+    const [, sent] = writeCalls(fetchMock)[0];
+    expect(JSON.parse(String(sent?.body))).toEqual(
+      JSON.parse(String(record.bodyJson)),
+    );
+    expect(JSON.parse(String(sent?.body))).not.toHaveProperty("label");
     await waitFor(() =>
       expect(replaceMock).toHaveBeenCalledWith(
         `/trips/${tripId}/plans/${planId}`,
@@ -925,6 +985,7 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
     renderForm();
     const amountInput = await waitForForm();
     const user = userEvent.setup();
+    await user.type(screen.getByLabelText("内容"), "昼食");
     await user.type(amountInput, "7001");
 
     const putSpy = vi
@@ -969,6 +1030,7 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
     const amountInput = await waitForForm();
     const user = userEvent.setup();
 
+    await user.type(screen.getByLabelText("内容"), "昼食");
     await user.type(amountInput, "7001");
     await user.click(screen.getByRole("button", { name: "保存" }));
 
@@ -1021,6 +1083,7 @@ describe("PaymentFormScreen（v3 11・11b）", () => {
     const amountInput = await waitForForm();
     const user = userEvent.setup();
 
+    await user.type(screen.getByLabelText("内容"), "昼食");
     await user.type(amountInput, "7001");
     await user.click(screen.getByRole("button", { name: "保存" }));
 

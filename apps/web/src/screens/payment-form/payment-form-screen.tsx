@@ -549,7 +549,7 @@ export function PaymentFormScreen({
         title="支払いを記録"
         onClose={tryClose}
         closable={state.status !== "saving" && state.status !== "unknown"}
-        initialFocus={locked ? undefined : amountRef}
+        initialFocus={locked ? undefined : labelRef}
         footer={
           // 閉じるのは右上の×だけ（v3の11。下は「保存」1つ）
           locked || state.status === "conflict" ? null : (

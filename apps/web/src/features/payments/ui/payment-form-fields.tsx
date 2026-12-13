@@ -47,8 +47,8 @@ function Avatar({ name, mine }: { name: string; mine: boolean }) {
 }
 
 /**
- * 支払いを記録の入力欄。金額・払った人・負担の分け方・二人の負担
- * （入力のたびにサーバーと同じ式で計算して見せる）・用途・関連する予定。
+ * 支払いを記録の入力欄。内容・金額・払った人・負担の分け方・二人の負担
+ * （入力のたびにサーバーと同じ式で計算して見せる）・関連する予定。
  * 固定するときは欄全体を固定する（送信中・結果不明・保留の確認のあいだ）。
  */
 export function PaymentFormFields({
@@ -125,6 +125,19 @@ export function PaymentFormFields({
 
   return (
     <div className="trip-form">
+      <Field
+        label="内容"
+        placeholder="例: 夕食、レンタカー"
+        value={values.label}
+        onChange={(event) =>
+          onChange({ field: "label", value: event.target.value })
+        }
+        error={errors.label ?? null}
+        locked={locked}
+        ref={fieldRefs?.label}
+        autoComplete="off"
+      />
+
       <div className="field">
         <label className="field-label" htmlFor={amountId}>
           金額
@@ -267,19 +280,6 @@ export function PaymentFormFields({
           </p>
         )}
       </div>
-
-      <Field
-        label="用途"
-        optional
-        value={values.label}
-        onChange={(event) =>
-          onChange({ field: "label", value: event.target.value })
-        }
-        error={errors.label ?? null}
-        locked={locked}
-        ref={fieldRefs?.label}
-        autoComplete="off"
-      />
 
       <div className="field">
         <span className="field-label">

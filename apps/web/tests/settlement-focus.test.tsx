@@ -29,6 +29,7 @@ function settlement(overrides: Record<string, unknown> = {}) {
       requiresTransfer: true,
     },
     createdAt: "2026-10-07T10:00:00.000Z",
+    items: [],
     cancellation: null,
     ...overrides,
   } as never;
@@ -62,9 +63,28 @@ describe("PW-11 精算のsettlementId", () => {
     );
     expect(focused).toBe(rows[0]);
     expect(focused?.className).toContain("settle-row-focused");
-    expect(scrollIntoViewMock).toHaveBeenCalled();
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ block: "center" });
     // 別の行は目立たせない。
     expect(rows[1].getAttribute("aria-current")).toBeNull();
+  });
+
+  it("行が画面より高いときは、行の先頭に合わせてスクロールする", () => {
+    scrollIntoViewMock.mockClear();
+    const heightSpy = vi
+      .spyOn(HTMLElement.prototype, "offsetHeight", "get")
+      .mockReturnValue(window.innerHeight + 1);
+    try {
+      render(
+        <SettlementHistory
+          settlements={[settlement()]}
+          participants={participants}
+          focusSettlementId={settlementId}
+        />,
+      );
+      expect(scrollIntoViewMock).toHaveBeenCalledWith({ block: "start" });
+    } finally {
+      heightSpy.mockRestore();
+    }
   });
 
   it("履歴に無ければふつうに出す（スクロールもしない）", () => {

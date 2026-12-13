@@ -243,14 +243,15 @@ describe("identity schema migrations and runtime privileges", () => {
       });
     });
 
-    it("D-10 can update only email_verified and updated_at on users", async () => {
+    // nameは本人の名前の変更のため（docs/designs/display-name-edit.md「DB 設計」）。
+    it("D-10 can update only name, email_verified and updated_at on users", async () => {
       await expectPermissionDenied(
         runtime,
         "INSERT INTO identity.users (name, email) VALUES ('intruder', 'intruder@example.test')",
       );
       await expectPermissionDenied(runtime, "DELETE FROM identity.users WHERE id = $1", [userId]);
-      await expectPermissionDenied(runtime, "UPDATE identity.users SET name = 'renamed' WHERE id = $1", [userId]);
       await expectPermissionDenied(runtime, "UPDATE identity.users SET email = 'x@example.test' WHERE id = $1", [userId]);
+      await expectPermissionDenied(runtime, "UPDATE identity.users SET image = 'x' WHERE id = $1", [userId]);
     });
 
     it("D-11 uses a 5 second statement timeout", async () => {
@@ -279,7 +280,7 @@ describe("identity schema migrations and runtime privileges", () => {
             AND has_column_privilege('app_runtime', 'identity.users', column_name, 'UPDATE')
           ORDER BY column_name`,
       );
-      expect(columns.rows.map((row) => row.column_name)).toEqual(["email_verified", "updated_at"]);
+      expect(columns.rows.map((row) => row.column_name)).toEqual(["email_verified", "name", "updated_at"]);
     });
   });
 });

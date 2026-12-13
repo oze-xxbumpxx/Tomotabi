@@ -8,6 +8,7 @@ import {
   FlagCheckered,
   PencilSimple,
   SignOut,
+  UserCircle,
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -169,6 +170,7 @@ export function TripMenu({
   onEdit,
   onRequestFinish,
   onSwitch,
+  onRename,
   onSignOut,
   signOutPending,
   signOutFailure,
@@ -191,6 +193,8 @@ export function TripMenu({
   onEdit: () => void;
   onRequestFinish: () => void;
   onSwitch: () => void;
+  /** 「名前を変更」。呼び出し側が名前を直すシートを開く。 */
+  onRename: () => void;
   onSignOut: () => void;
   signOutPending: boolean;
   /** ログアウトの失敗。通知を止められなかったときは文を変える（F-62）。 */
@@ -261,6 +265,12 @@ export function TripMenu({
             icon={<ArrowsClockwise size={22} />}
             label="旅行を切り替え"
             onClick={onSwitch}
+          />
+          <MenuItem
+            icon={<UserCircle size={22} />}
+            label="名前を変更"
+            disabled={displayName === null}
+            onClick={onRename}
           />
           {/* 「この端末の通知」はログアウトの上。設定の画面へ移り、
               fromに今の旅行のホームを付ける。 */}

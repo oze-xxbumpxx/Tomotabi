@@ -18,3 +18,27 @@ export const GetMeResponse = zod.object({
 }),
   "sessionExpiresAt": zod.iso.datetime({"offset":true})
 })
+
+
+/**
+ * ログイン中の本人の名前だけを変える。前後の空白を除いて1〜20コードポイント。相手と同じ名前は422。同じ値の設定し直しは結果が変わらないため、Idempotency-KeyとX-Expected-Versionは求めない（送られても読まない）。Cache-Control private, no-store。
+ * @summary 自分の名前を変更
+ */
+export const RenameMeHeader = zod.object({
+  "Origin": zod.url().describe('公開アプリのオリジンと完全一致が必要。欠落・null・別オリジンは403。')
+})
+
+
+
+
+export const RenameMeBody = zod.object({
+  "displayName": zod.string().min(1).describe('前後の空白を除いて1〜20コードポイント。')
+})
+
+export const RenameMeResponse = zod.object({
+  "user": zod.object({
+  "id": zod.uuid(),
+  "displayName": zod.string()
+}),
+  "sessionExpiresAt": zod.iso.datetime({"offset":true})
+})

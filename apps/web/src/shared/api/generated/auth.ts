@@ -16,6 +16,15 @@ export interface Me {
   sessionExpiresAt: string;
 }
 
+export interface MeUpdate {
+  /**
+     * 前後の空白を除いて1〜20コードポイント。
+     * @minLength 1
+     * @maxLength 20
+     */
+  displayName: string;
+}
+
 export interface Error {
   code: string;
   message: string;
@@ -71,5 +80,83 @@ export const getMe = async ( options?: Parameters<typeof httpClient>[1]): Promis
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export type renameMeResponse200 = {
+  data: Me
+  status: 200
+}
+
+export type renameMeResponse400 = {
+  data: Error
+  status: 400
+}
+
+export type renameMeResponse401 = {
+  data: Error
+  status: 401
+}
+
+export type renameMeResponse403 = {
+  data: Error
+  status: 403
+}
+
+export type renameMeResponse422 = {
+  data: Error
+  status: 422
+}
+
+export type renameMeResponse503 = {
+  data: Error
+  status: 503
+}
+
+export type renameMeResponseSuccess = (renameMeResponse200) & {
+  headers: Headers;
+};
+export type renameMeResponseError = (renameMeResponse400 | renameMeResponse401 | renameMeResponse403 | renameMeResponse422 | renameMeResponse503) & {
+  headers: Headers;
+};
+
+export type renameMeResponse = (renameMeResponseSuccess | renameMeResponseError)
+
+export const getRenameMeUrl = () => {
+
+
+
+
+  return `/api/me`
+}
+
+/**
+ * ログイン中の本人の名前だけを変える。前後の空白を除いて1〜20コードポイント。相手と同じ名前は422。同じ値の設定し直しは結果が変わらないため、Idempotency-KeyとX-Expected-Versionは求めない（送られても読まない）。Cache-Control private, no-store。
+ * @summary 自分の名前を変更
+ */
+export const renameMe = async (meUpdate: MeUpdate, options?: Parameters<typeof httpClient>[1]): Promise<renameMeResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return httpClient<renameMeResponse>(getRenameMeUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(meUpdate)
   }
 );}

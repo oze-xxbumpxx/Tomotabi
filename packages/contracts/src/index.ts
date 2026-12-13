@@ -24,7 +24,8 @@ export type {
   HomeSection,
   Schedule,
 } from "./home";
-export type { Me } from "./me";
+export { DISPLAY_NAME_MAX_LENGTH } from "./me";
+export type { Me, MeUpdate } from "./me";
 export type {
   Cancellation,
   EventKind,

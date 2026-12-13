@@ -89,6 +89,7 @@ function renderMenu() {
       onEdit={vi.fn()}
       onRequestFinish={vi.fn()}
       onSwitch={vi.fn()}
+      onRename={vi.fn()}
       onSignOut={vi.fn()}
       signOutPending={false}
       signOutFailure={null}
@@ -110,7 +111,7 @@ describe("Issue #290: 切り替えの矢印とログアウトの区切り", () =
     expect(link.querySelector('[data-icon="CaretDown"]')).toBeNull();
   });
 
-  it("メニューの項目の並び（旅行を切り替え・この端末の通知・ログアウト）は変わらない", () => {
+  it("メニューの項目の並び（旅行を切り替え・名前を変更・この端末の通知・ログアウト）", () => {
     renderMenu();
     const labels = Array.from(document.querySelectorAll(".menu-item")).map(
       (item) => item.querySelector(".menu-item-label")?.textContent,
@@ -119,6 +120,7 @@ describe("Issue #290: 切り替えの矢印とログアウトの区切り", () =
       "旅行名と期間を変更",
       "旅行を開始する",
       "旅行を切り替え",
+      "名前を変更",
       "この端末の通知",
       "ログアウト",
     ]);

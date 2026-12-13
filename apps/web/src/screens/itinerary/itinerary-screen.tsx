@@ -6,7 +6,7 @@ import type { Trip } from "@tomotabi/contracts";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
-import { useMe, useSignOut } from "@/features/auth";
+import { DisplayNameSheet, useMe, useSignOut } from "@/features/auth";
 import {
   DateBar,
   nextPlanOf,
@@ -57,7 +57,7 @@ import { useOnlineStatus } from "@/shared/ui/state/use-online-status";
 import { StatusText } from "@/shared/ui/status-text";
 import { Toast } from "@/shared/ui/toast";
 
-type Layer = "menu" | "edit" | "finish";
+type Layer = "menu" | "edit" | "rename" | "finish";
 
 /**
  * `/trips/{tripId}/itinerary`のしおり（08）。旅行ヘッダー・日付バー
@@ -472,6 +472,7 @@ export function ItineraryScreen({
             setLayer("finish");
           }}
           onSwitch={() => router.push("/trips")}
+          onRename={() => setLayer("rename")}
           onSignOut={() => void handleSignOut()}
           signOutPending={signOutPending}
           signOutFailure={signOutFailure}
@@ -502,6 +503,20 @@ export function ItineraryScreen({
           onNotAvailable={() => {
             setLayer(null);
             setSheetNotAvailable(true);
+          }}
+        />
+      )}
+      {layer === "rename" && displayName !== null && (
+        <DisplayNameSheet
+          currentName={displayName}
+          onClose={() => setLayer(null)}
+          onSaved={() => {
+            setLayer(null);
+            setToast("名前を変更しました");
+          }}
+          onSessionExpired={() => {
+            setLayer(null);
+            setSheetExpired(false);
           }}
         />
       )}

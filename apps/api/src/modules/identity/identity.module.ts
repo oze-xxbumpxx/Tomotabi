@@ -6,9 +6,17 @@ import {
   type GetMeInputPort,
 } from "./adapter/inbound/get-me.input-port.js";
 import {
+  RENAME_ME_INPUT_PORT,
+  type RenameMeInputPort,
+} from "./adapter/inbound/rename-me.input-port.js";
+import {
   IDENTITY_READER,
   type IdentityReader,
 } from "./adapter/outbound/identity-reader.js";
+import {
+  IDENTITY_WRITER,
+  type IdentityWriter,
+} from "./adapter/outbound/identity-writer.js";
 import {
   SESSION_VERIFIER,
   type SessionVerifier,
@@ -20,7 +28,9 @@ import {
   type SessionLookup,
 } from "./infrastructure/better-auth-session-verifier.js";
 import { PgIdentityReader } from "./infrastructure/pg-identity-reader.js";
+import { PgIdentityWriter } from "./infrastructure/pg-identity-writer.js";
 import { GetMeUseCase } from "./usecase/get-me.usecase.js";
+import { RenameMeUseCase } from "./usecase/rename-me.usecase.js";
 
 function runtimePool(): Pool | null {
   // DATABASE_URLが無い起動ではauthも作られず、経路はGuardが503にする。
@@ -50,6 +60,22 @@ function runtimePool(): Pool | null {
           ? { findDisplayName: async () => null }
           : new PgIdentityReader(pool);
       },
+    },
+    {
+      provide: IDENTITY_WRITER,
+      useFactory: (): IdentityWriter => {
+        const pool = runtimePool();
+        // DBなし起動ではGuardが先に503を返すため、このwriterは呼ばれない。
+        return pool === null
+          ? { rename: async () => "not-found" }
+          : new PgIdentityWriter(pool);
+      },
+    },
+    {
+      provide: RENAME_ME_INPUT_PORT,
+      useFactory: (identities: IdentityWriter): RenameMeInputPort =>
+        new RenameMeUseCase(identities),
+      inject: [IDENTITY_WRITER],
     },
     {
       provide: GET_ME_INPUT_PORT,

@@ -3,13 +3,19 @@
   "title": "ユーザー名の変更",
   "level": "L3",
   "page": "https://claude.ai/artifact/RUtzu9VKnAiBVJNyPqvVkm",
-  "round": 1,
+  "round": 2,
   "stages": {
     "requirements": {
-      "state": "waiting"
+      "state": "approval",
+      "docs": [
+        "docs/requirements/display-name-edit.md"
+      ]
     },
     "design": {
-      "state": "pending"
+      "state": "approval",
+      "docs": [
+        "docs/designs/display-name-edit.md"
+      ]
     },
     "plan": {
       "state": "pending"
@@ -27,5 +33,5 @@
       "state": "pending"
     }
   },
-  "updated_at": "2026-12-13T04:15:56.008Z"
+  "updated_at": "2026-12-13T04:19:20.833Z"
 }

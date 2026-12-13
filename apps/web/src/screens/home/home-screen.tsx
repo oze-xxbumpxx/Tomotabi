@@ -6,7 +6,7 @@ import type { Trip, TripPage } from "@tomotabi/contracts";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { useMe, useSignOut } from "@/features/auth";
+import { DisplayNameSheet, useMe, useSignOut } from "@/features/auth";
 import { NotificationGuideCard } from "@/features/notifications";
 import { usePayments } from "@/features/payments";
 import { usePlanNames } from "@/features/plans";
@@ -55,7 +55,7 @@ import { HomeHeader } from "./home-header";
 import { HomeRecordsCard } from "./home-records-card";
 import { HomeScheduleCard } from "./home-schedule-card";
 
-type Layer = "menu" | "edit" | "finish";
+type Layer = "menu" | "edit" | "rename" | "finish";
 
 /**
  * `/trips/{tripId}/home`のホーム（04・18・19）。表示の種類はAPIの
@@ -480,6 +480,7 @@ export function HomeScreen({ tripId }: { tripId: string }) {
             setLayer("finish");
           }}
           onSwitch={() => router.push("/trips")}
+          onRename={() => setLayer("rename")}
           onSignOut={() => void handleSignOut()}
           signOutPending={signOutPending}
           signOutFailure={signOutFailure}
@@ -510,6 +511,20 @@ export function HomeScreen({ tripId }: { tripId: string }) {
           onNotAvailable={() => {
             setLayer(null);
             setSheetNotAvailable(true);
+          }}
+        />
+      )}
+      {layer === "rename" && displayName !== null && (
+        <DisplayNameSheet
+          currentName={displayName}
+          onClose={() => setLayer(null)}
+          onSaved={() => {
+            setLayer(null);
+            setToast("名前を変更しました");
+          }}
+          onSessionExpired={() => {
+            setLayer(null);
+            setSheetExpired(false);
           }}
         />
       )}

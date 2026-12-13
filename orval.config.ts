@@ -4,14 +4,13 @@ import type { OpenApiDocument } from "@orval/core";
 const foundationInput = { target: "./packages/contracts/openapi/foundation.json" };
 // 認証経路はBetter Authクライアントが呼ぶため、生成対象は /api/meだけに絞る
 // （設計書「API設計」）。契約ファイル自体は5操作すべてを定義したままにする。
+const onlyMePath = (spec: OpenApiDocument): OpenApiDocument => ({
+  ...spec,
+  paths: { "/api/me": spec.paths["/api/me"] },
+});
 const authInput = {
   target: "./packages/contracts/openapi/auth.json",
-  override: {
-    transformer: (spec: OpenApiDocument): OpenApiDocument => ({
-      ...spec,
-      paths: { "/api/me": spec.paths["/api/me"] },
-    }),
-  },
+  override: { transformer: onlyMePath },
 };
 const generatedDir = "./apps/web/src/shared/api/generated";
 const apiGeneratedDir = "./apps/api/src/generated";
@@ -222,6 +221,22 @@ const validationZod = {
   coerce: { query: true },
 } as const;
 
+// 名前の変更の本文も、文字数はコードポイントで数えるRenameMeUseCaseに任せる。
+const authValidationInput = {
+  target: authInput.target,
+  override: {
+    transformer: (spec: OpenApiDocument): OpenApiDocument =>
+      stripRequestInputConstraints(onlyMePath(spec)),
+  },
+};
+const authWebInput = {
+  target: authInput.target,
+  override: {
+    transformer: (spec: OpenApiDocument): OpenApiDocument =>
+      stripWebValidationConstraints(onlyMePath(spec)),
+  },
+};
+
 const tripsInput = {
   target: "./packages/contracts/openapi/trips.json",
   override: { transformer: stripRequestInputConstraints },
@@ -283,11 +298,20 @@ export default defineConfig({
     },
   },
   authZod: {
-    input: authInput,
+    input: authWebInput,
     output: {
       mode: "single",
       client: "zod",
       target: `${generatedDir}/auth.zod.ts`,
+    },
+  },
+  authApiZod: {
+    input: authValidationInput,
+    output: {
+      mode: "single",
+      client: "zod",
+      target: `${apiGeneratedDir}/auth.zod.ts`,
+      override: { zod: validationZod },
     },
   },
   tripsClient: {

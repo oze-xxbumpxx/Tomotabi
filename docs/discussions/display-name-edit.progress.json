@@ -6,25 +6,33 @@
   "round": 2,
   "stages": {
     "requirements": {
-      "state": "approval",
+      "state": "done",
       "docs": [
         "docs/requirements/display-name-edit.md"
-      ]
+      ],
+      "approved": {
+        "pr": 386,
+        "at": "2026-12-13"
+      }
     },
     "design": {
-      "state": "approval",
+      "state": "done",
       "docs": [
         "docs/designs/display-name-edit.md"
-      ]
+      ],
+      "approved": {
+        "pr": 386,
+        "at": "2026-12-13"
+      }
     },
     "plan": {
-      "state": "pending"
+      "state": "done"
     },
     "implement": {
-      "state": "pending"
+      "state": "done"
     },
     "review": {
-      "state": "pending"
+      "state": "done"
     },
     "merge": {
       "state": "pending"
@@ -33,5 +41,5 @@
       "state": "pending"
     }
   },
-  "updated_at": "2026-12-13T04:19:20.833Z"
+  "updated_at": "2026-12-13T04:41:11.926Z"
 }

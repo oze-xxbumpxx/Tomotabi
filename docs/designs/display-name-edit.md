@@ -1,6 +1,6 @@
 # 設計書: display-name-edit
 
-- ステータス: draft
+- ステータス: confirmed
 - レベル: L3
 - 関連: docs/requirements/display-name-edit.md / 論点の記録 docs/discussions/display-name-edit.md / docs/designs/m1-auth-onboarding.md
 
@@ -81,10 +81,10 @@ sequenceDiagram
 - 本文: `{ "displayName": string }`（必須。`additionalProperties: false`。契約の`maxLength`は検証の目安として20を書き、APIはコードポイントで数え直す）。
 - 成功: 200で`Me`（`GET /api/me`と同じ形）。`Cache-Control: private, no-store`。
 - 失敗:
-  - 422 `VALIDATION_FAILED`: 空・空白だけ・20文字超（旅行名と同じ`BoundedText`の規則）。
+  - 422 `VALIDATION_FAILED`: 空白だけ・20文字超（旅行名と同じ`BoundedText`の規則）。空の文字列は契約の`minLength`で400になる（旅行名と同じ）。
   - 422 `DISPLAY_NAME_SAME_AS_PARTNER`: 前後の空白を除いて相手の名前と同じ。
   - 400 `INVALID_REQUEST`: 本文の形が違う。401 / 403 / 503は`GET /api/me`と同じ。
-- `Idempotency-Key`と`X-Expected-Version`は求めない。名前を同じ値に設定し直しても結果は変わらないので、再送で二重に何かが作られることがない。webの共通の送信は`Idempotency-Key`を付けて送るが、APIは読まない。版の確認は論点の記録で仮決定（付けない）。
+- `Idempotency-Key`と`X-Expected-Version`は求めない。名前を同じ値に設定し直しても結果は変わらないので、再送で二重に何かが作られることがない。webも`Idempotency-Key`を付けずに送る。版の確認は論点の記録で決定（付けない）。
 
 ## DB 設計
 
@@ -94,15 +94,15 @@ sequenceDiagram
 
 ## フロントエンド設計
 
-- `features/auth/api/me-api.ts`に`renameMeDraft` / `sendRenameMe`を足す（旅行の名前の変更と同じ`createMutationRequest` / `sendMutationRequest`）。
-- `features/auth/ui/display-name-sheet.tsx`を新しく作る。既存の`Sheet`の部品を使い、見出しは「名前を変更」、入力欄の見出しは「名前」、ボタンは「保存」。入力欄には今の名前を入れ、空や20文字超のときは保存のボタンを押せなくし、理由を入力欄の下に出す。
+- `features/auth/api/me-api.ts`に`renameMe`を足す。同じ名前の再送は結果が変わらないので、端末に送信中の要求を残す共通の送信（`createMutationRequest`）は使わず、`callApi`で送る。結果がわからないときは、そのままもう一度保存してもらう。
+- `features/auth/ui/display-name-sheet.tsx`を新しく作る。既存の`Sheet`の部品を使い、見出しは「名前を変更」、入力欄の見出しは「名前」、ボタンは「保存する」（ToDoのカテゴリ名のシートと同じ）。入力欄には今の名前を入れ、空や20文字超のときは保存のボタンを押せなくし、理由を入力欄の下に出す。
 - 旅行のメニューの「旅行を切り替え」の下に「名前を変更」（鉛筆ではなく人の印）を足す。ログアウトの項目とは区切り線で離れたまま。
 - 保存に成功したら、返ってきた`Me`で`ME_QUERY_KEY`のキャッシュを置き換え、ほかの取得（ホーム・精算・記録）を`invalidateQueries`で取り直す。名前は取得のたびにDBから読むので、取り直せば新しい名前になる。
 - 422 `DISPLAY_NAME_SAME_AS_PARTNER`は「相手と同じ名前にはできません」、通信の失敗は既存の保存の失敗の表示を使い、入力は残す。
 
 ## バックエンド設計
 
-- `adapter/inbound/rename-me.input-port.ts`: `execute(userId, displayName, sessionExpiresAt): Promise<Me>`。
+- `adapter/inbound/rename-me.input-port.ts`: `execute(userId, displayName, sessionExpiresAt): Promise<Me | null>`（本人が見つからないときはnullで、コントローラーが401にする）。
 - `usecase/rename-me.usecase.ts`: `BoundedText.parse(value, 20)`で検証し、失敗は422 `VALIDATION_FAILED`。書き込みのポートを呼ぶ。
 - `adapter/outbound/identity-writer.ts`: `rename(userId, name): Promise<"renamed" | "same-as-partner" | "not-found">`。
 - `infrastructure/pg-identity-writer.ts`: 1つのトランザクションで、許可リストの有効な相手の`users.name`を読み、同じなら止める。違えば`UPDATE identity.users SET name, updated_at WHERE id`。
@@ -150,4 +150,4 @@ sequenceDiagram
 
 ## 未決事項
 
-仮決定が2件（相手への通知、同時に保存したときの扱い）。[docs/discussions/display-name-edit.md](../discussions/display-name-edit.md)
+なし。問いはすべて論点の記録で決定になった。

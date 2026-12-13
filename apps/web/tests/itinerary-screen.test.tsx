@@ -502,6 +502,38 @@ describe("ItineraryScreen (/trips/{id}/itinerary)", () => {
     expect(screen.queryByText("沖縄")).not.toBeInTheDocument();
   });
 
+  it("メニューの「名前を変更」から名前を変えると、メニューの名前も変わる", async () => {
+    const fetchMock = stubApi({
+      me: (init) =>
+        init?.method === "PATCH"
+          ? json({ ...meBody, user: { ...meBody.user, displayName: "ひなっち" } })
+          : json(meBody),
+    });
+    renderScreen();
+
+    await screen.findByRole("heading", { name: "沖縄" });
+    await userEvent.click(
+      screen.getByRole("button", { name: "旅行のメニュー" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "名前を変更" }));
+    const input = await screen.findByLabelText("名前");
+    await userEvent.clear(input);
+    await userEvent.type(input, "ひなっち");
+    await userEvent.click(screen.getByRole("button", { name: "保存する" }));
+
+    expect(await screen.findByText("名前を変更しました")).toBeInTheDocument();
+    const patch = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === "PATCH",
+    );
+    expect(JSON.parse((patch?.[1] as RequestInit).body as string)).toEqual({
+      displayName: "ひなっち",
+    });
+    await userEvent.click(
+      screen.getByRole("button", { name: "旅行のメニュー" }),
+    );
+    expect(screen.getByText("ひなっち としてログイン中")).toBeInTheDocument();
+  });
+
   it("ログアウトでキャッシュと表示名を消して /sign-in へ", async () => {
     let itineraryCalls = 0;
     stubApi({

@@ -35,11 +35,15 @@
       "state": "done"
     },
     "merge": {
-      "state": "pending"
+      "state": "done",
+      "approved": {
+        "pr": 388,
+        "at": "2026-12-13"
+      }
     },
     "reflect": {
       "state": "pending"
     }
   },
-  "updated_at": "2026-12-13T04:41:11.926Z"
+  "updated_at": "2026-12-13T04:44:11.773Z"
 }

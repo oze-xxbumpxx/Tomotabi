@@ -30,8 +30,15 @@ export function SettlementHistory({
     settlements.some((settlement) => settlement.id === focusSettlementId);
 
   useEffect(() => {
-    // 枠を付けた行が見える位置までスクロールする。
-    focusRef.current?.scrollIntoView({ block: "center" });
+    // 枠を付けた行が見える位置までスクロールする。まとめた支払いが多くて
+    // 行が画面より高いときは、受け渡しの向きと金額が見えるように行の先頭に合わせる。
+    const row = focusRef.current;
+    if (row === null) {
+      return;
+    }
+    row.scrollIntoView({
+      block: row.offsetHeight > window.innerHeight ? "start" : "center",
+    });
   }, [focusSettlementId, hasFocus]);
 
   return (

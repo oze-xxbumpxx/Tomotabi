@@ -38,6 +38,7 @@ import { TripTabBar } from "@/features/trips";
 import { ApiRequestError } from "@/shared/api/api-failure";
 import { usePendingRequestCheck } from "@/shared/browser/use-pending-request-check";
 import { formatLocalDate, tokyoDateOf } from "@/shared/lib/local-date";
+import { ExternalLink, urlsIn } from "@/shared/ui/linked-text";
 import { setPendingToast } from "@/shared/lib/pending-toast";
 import { boundedTextLength } from "@/shared/lib/text-length";
 import { Dialog } from "@/shared/ui/dialog";
@@ -273,6 +274,7 @@ export function TodoDetailScreen({
   };
   const shownName = name ?? todo.name;
   const shownMemo = memo ?? todo.memo ?? "";
+  const memoUrls = todo.memo === null ? [] : urlsIn(todo.memo);
   const dirty = shownName !== todo.name || shownMemo !== (todo.memo ?? "");
   const updateLocked =
     update.state.status === "saving" ||
@@ -529,6 +531,16 @@ export function TodoDetailScreen({
               setError(null);
             }}
           />
+          {/* 入力欄の中ではリンクを押せないので、保存済みのメモのURLを下に並べる。 */}
+          {memoUrls.length > 0 && (
+            <ul className="todo-memo-links" aria-label="メモのリンク">
+              {memoUrls.map((url) => (
+                <li key={url}>
+                  <ExternalLink href={url} />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         {error !== null && <p className="field-error">{error}</p>}
         <button

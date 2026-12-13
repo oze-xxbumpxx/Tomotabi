@@ -1086,6 +1086,29 @@ describe("ToDoの詳細", () => {
     expect(screen.queryByRole("link", { name: "支払いを記録" })).toBeNull();
   });
 
+  it("保存済みのメモのURLを、入力欄の下にリンクで出す", async () => {
+    stubApi({
+      todos: () => [
+        todo({ memo: "候補 https://example.com/a と https://example.com/b" }),
+      ],
+    });
+    renderScreen(<TodoDetailScreen tripId={tripId} todoId={todoId} />);
+    const list = await screen.findByRole("list", { name: "メモのリンク" });
+    const links = within(list).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "https://example.com/a",
+      "https://example.com/b",
+    ]);
+    expect(links[0]).toHaveAttribute("target", "_blank");
+  });
+
+  it("メモにURLが無ければリンクの一覧を出さない", async () => {
+    stubApi({ todos: () => [todo({ memo: "昼は混む" })] });
+    renderScreen(<TodoDetailScreen tripId={tripId} todoId={todoId} />);
+    await screen.findByLabelText(/メモ/);
+    expect(screen.queryByRole("list", { name: "メモのリンク" })).toBeNull();
+  });
+
   it("「変更を保存」は変えた項目だけを版つきで送る（F-06）", async () => {
     const fetchMock = stubApi({ todos: () => [todo()] });
     renderScreen(<TodoDetailScreen tripId={tripId} todoId={todoId} />);

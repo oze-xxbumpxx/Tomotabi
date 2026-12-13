@@ -658,6 +658,21 @@ describe("PlanDetailScreen (/trips/{id}/plans/{planId}）", () => {
     );
   });
 
+  it("メモの中のURLを、別のタブで開くリンクにする", async () => {
+    stubApi({
+      plan: () =>
+        json(plan({ memo: "予約ページはhttps://example.com/r/123。当日払い" })),
+    });
+    renderDetail();
+
+    const link = await screen.findByRole("link", {
+      name: "https://example.com/r/123",
+    });
+    expect(link).toHaveAttribute("href", "https://example.com/r/123");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(screen.getByText(/当日払い/)).toBeInTheDocument();
+  });
+
   it("メモも記録も無い予定は空の記録カードを出さない（09）", async () => {
     stubApi({});
     const { container } = render(

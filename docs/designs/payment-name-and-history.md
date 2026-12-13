@@ -1,6 +1,6 @@
 # 設計書: payment-name-and-history（支払いの内容を必須にして、精算の履歴を見やすくする）
 
-- ステータス: draft
+- ステータス: approved（#390）
 - レベル: L2（支払いを記録する画面の欄と、精算の履歴の見た目が変わる。APIとDBは変えない）
 - 関連: 論点の記録`docs/discussions/payment-name-and-history.md`
 
@@ -67,7 +67,7 @@ flowchart TD
     e["内容（必須）"] --> a[金額] --> b[払った人] --> c[負担の分け方] --> d[二人の負担] --> f["関連する予定（任意）"]
   end
   subgraph 精算の履歴
-    g["日付の見出し 12/13 土"] --> h["誰から誰へ 金額 · 20:14"]
+    g["日付の見出し 12/13(土)"] --> h["誰から誰へ 金額 · 20:14"]
     h --> i["夕食 3,000円 / レンタカー 8,000円 ..."]
   end
 ```
@@ -88,7 +88,7 @@ flowchart TD
 
 ### 支払いを記録する画面
 
-- `PaymentFormFields`の`Field`（内容）を、金額の`div.field`の前に移す。`optional`を外し、`placeholder="例: 夕食、レンタカー"`と`maxLength`は付けない（100文字の確かめは今と同じく検証でする）。
+- `PaymentFormFields`の`Field`（内容）を、金額の`div.field`の前に移す。開いたときの焦点も、金額の欄から内容の欄に移す（`PaymentFormScreen`の`initialFocus`。旅行と予定の作成で一番上の名前の欄に焦点を入れているのと同じ）。`optional`を外し、`placeholder="例: 夕食、レンタカー"`と`maxLength`は付けない（100文字の確かめは今と同じく検証でする）。
 - `validatePaymentForm`で`values.label.trim() === ""`なら`errors.label = "内容を入力してください"`。
 - `firstInvalidField`の順を`["label", "amount", "myPercent"]`にする。保存を押したとき、焦点は一番上のエラーの欄に移る。
 - 端末に残った送れなかった要求（`PendingPaymentBody`）は、`label`が無くても今と同じく固定の表示で送り直す。送り直しは検証を通らないので、名前なしの古い要求も止まらない。
@@ -96,7 +96,7 @@ flowchart TD
 
 ### 精算の履歴
 
-- `SettlementHistory`は、精算を作られた日（端末の日付。`dayKeyOf`と同じ決め方）で区切る。日付の見出しは`formatLocalDate`（`12/13 土`の形）。受け取った順（連番の新しい順）のまま区切るので、並び順は変わらない。
+- `SettlementHistory`は、精算を作られた日（端末の日付。`dayKeyOf`と同じ決め方）で区切る。日付の見出しは`formatLocalDate`（`12/13(土)`の形）。受け取った順（連番の新しい順）のまま区切るので、並び順は変わらない。
 - 1件の1行目は今の向きと金額（「あおい から ひなた へ 1,285 円」、0円は「受け渡し不要として記録」）で、2行目に時刻（`9:20`の形）。取り消し済みは今と同じく線と印。
 - その下に`settlement.items`を1件ずつ、内容（`paymentNameOf`。名前が無ければ「支払い」）と金額で並べる。戻し（`REVERSAL`）は金額を負で出し、内容に「取り消しの戻し」を添える。明細の部品`TargetItemList`は精算の画面の形を持つので使わず、履歴の中に小さな一覧を作る。
 - 通知から開いた1件の枠とスクロール（`focusSettlementId`）は今のまま。

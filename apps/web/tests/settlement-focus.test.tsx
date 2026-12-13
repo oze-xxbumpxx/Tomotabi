@@ -29,6 +29,7 @@ function settlement(overrides: Record<string, unknown> = {}) {
       requiresTransfer: true,
     },
     createdAt: "2026-10-07T10:00:00.000Z",
+    items: [],
     cancellation: null,
     ...overrides,
   } as never;

@@ -10,16 +10,20 @@
       "reason": "APIとDBを変えず画面だけを直すと決まりL2になったため、要件定義書は作らない"
     },
     "design": {
-      "state": "approval"
+      "state": "done",
+      "approved": {
+        "pr": 390,
+        "at": "2026-12-13"
+      }
     },
     "plan": {
-      "state": "pending"
+      "state": "done"
     },
     "implement": {
-      "state": "pending"
+      "state": "done"
     },
     "review": {
-      "state": "pending"
+      "state": "done"
     },
     "merge": {
       "state": "pending"
@@ -28,5 +32,5 @@
       "state": "pending"
     }
   },
-  "updated_at": "2026-12-13T08:28:01.825Z"
+  "updated_at": "2026-12-13T09:29:47.930Z"
 }

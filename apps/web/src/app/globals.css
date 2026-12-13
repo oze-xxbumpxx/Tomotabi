@@ -2967,6 +2967,50 @@ a.pay-plan-row-locked {
   flex-shrink: 0;
 }
 
+/* 精算の履歴の日ごとの区切り（記録一覧の日の見出しに見た目を合わせる） */
+.settle-history-days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.settle-history-day-label {
+  margin: 0 0 var(--space-2);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.settle-row-static:has(.settle-history-items) {
+  align-items: flex-start;
+}
+
+.settle-history-items {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settle-history-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.settle-history-item-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.settle-history-item-amount {
+  white-space: nowrap;
+}
+
 .settle-row-caret {
   color: var(--color-text-muted);
   flex-shrink: 0;

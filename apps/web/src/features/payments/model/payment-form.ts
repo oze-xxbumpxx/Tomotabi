@@ -154,18 +154,22 @@ export function validatePaymentForm(
     errors.myPercent = "0 から 100 の整数で入力してください";
   }
 
-  if (boundedTextLength(values.label) > PAYMENT_LABEL_MAX_CODEPOINTS) {
-    errors.label = "用途は 100 文字以内で入力してください";
+  // 内容は画面でだけ必須にする（契約の`label`は任意のまま。設計
+  // payment-name-and-history）。端末に残った名前なしの要求は検証を通らずに送り直す。
+  if (values.label.trim() === "") {
+    errors.label = "内容を入力してください";
+  } else if (boundedTextLength(values.label) > PAYMENT_LABEL_MAX_CODEPOINTS) {
+    errors.label = "内容は 100 文字以内で入力してください";
   }
 
   return errors;
 }
 
-/** フォームの欄の順（金額 → 割合 → 用途）で最初のエラー欄を返す。 */
+/** フォームの欄の順（内容 → 金額 → 割合）で最初のエラー欄を返す。 */
 export function firstInvalidField(
   errors: PaymentFormErrors,
 ): PaymentFormField | null {
-  const order: PaymentFormField[] = ["amount", "myPercent", "label"];
+  const order: PaymentFormField[] = ["label", "amount", "myPercent"];
   return order.find((field) => errors[field] !== undefined) ?? null;
 }
 
